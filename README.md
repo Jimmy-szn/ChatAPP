@@ -1,5 +1,6 @@
 # Chat-UI-Compose
 
-A chat UI template using Jetpack compose
+An enhanced Chat App made from forking from https://end-to-end-encrypted-chat-app.vercel.app/ and integrating my backend: 
 
-![Cover](https://raw.githubusercontent.com/B-L-Studios/Chat-UI-Compose/main/art/chat-banner.png)
+![Cover](https://end-to-end-encrypted-chat-app.vercel.app/)
+
