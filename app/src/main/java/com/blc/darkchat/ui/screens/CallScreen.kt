@@ -33,9 +33,12 @@ import androidx.navigation.NavController
 import com.blc.darkchat.R
 import com.blc.darkchat.ui.extensions.coloredShadow
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import androidx.compose.ui.platform.LocalContext
+import com.blc.darkchat.util.AuthManager
+
 
 @Composable
-fun CallScreen(navController: NavController) {
+fun CallScreen(navController: NavController, otherUsername: String) {
     val systemUiController = rememberSystemUiController()
     systemUiController.setSystemBarsColor(
         color = Color(0xFF1C1B1B),
@@ -50,8 +53,20 @@ fun CallScreen(navController: NavController) {
     ) {
         Spacer(modifier = Modifier.weight(1f))
 
+        fun getUserImageById(userId: String): Int {
+            return when (userId) {
+                "1" -> com.blc.darkchat.R.drawable.ann
+                "2" -> com.blc.darkchat.R.drawable.janet
+                "3" -> com.blc.darkchat.R.drawable.jason
+                "4" -> com.blc.darkchat.R.drawable.nicolas
+                "5" -> com.blc.darkchat.R.drawable.carol
+                else -> com.blc.darkchat.R.drawable.janet
+            }
+        }
+        // You need to pass userId to CallScreen for this to work
+        val otherUserId = otherUsername // TODO: Pass userId instead of username
         Image(
-            painter = painterResource(id = R.drawable.janet),
+            painter = painterResource(id = getUserImageById(otherUserId)),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -70,7 +85,7 @@ fun CallScreen(navController: NavController) {
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "Janet Fowler",
+            text = otherUsername,
             style = TextStyle(
                 color = Color.White,
                 fontSize = 24.sp,

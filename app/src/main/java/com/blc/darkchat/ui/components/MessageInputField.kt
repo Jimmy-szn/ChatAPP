@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,12 +33,19 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.blc.darkchat.data.sendMessage
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.blc.darkchat.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MessageInputField(navController: NavController) {
+fun MessageInputField(navController: NavController, otherUserEmail: String) {
     val message = remember { mutableStateOf("") }
+    val context = LocalContext.current
+    var sending by remember { mutableStateOf(false) }
 
     TextField(
         value = message.value,
@@ -80,7 +87,18 @@ fun MessageInputField(navController: NavController) {
         },
         trailingIcon = {
             IconButton(
-                onClick = { /*TODO*/ },
+                onClick = {
+                    if (message.value.isNotBlank() && !sending) {
+                        sending = true
+                        CoroutineScope(Dispatchers.IO).launch {
+                            val success = sendMessage(context, otherUserEmail, message.value)
+                            if (success) {
+                                message.value = ""
+                            }
+                            sending = false
+                        }
+                    }
+                },
                 colors = IconButtonDefaults.iconButtonColors(
                     contentColor = Color(0xFFCCCCCC)
                 )

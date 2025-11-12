@@ -29,10 +29,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blc.darkchat.R
 import com.blc.darkchat.data.Message
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 
 @Composable
-fun MessageBox(message: Message) {
-    val modifier = if (message.isMe) {
+fun MessageBox(message: Message, myId: String) {
+    val isMe = message.fromId == myId
+    val modifier = if (isMe) {
         Modifier
             .padding(start = 16.dp, end = 8.dp)
             .defaultMinSize(minHeight = 60.dp)
@@ -60,26 +64,36 @@ fun MessageBox(message: Message) {
             )
     }
 
-    val boxArrangement = if (message.isMe) Alignment.CenterEnd else Alignment.CenterStart
+    val boxArrangement = if (isMe) Alignment.CenterEnd else Alignment.CenterStart
 
     Box(modifier = Modifier.padding(vertical = 12.dp).fillMaxWidth(), contentAlignment = boxArrangement) {
         Row(
             verticalAlignment = Alignment.Bottom,
         ) {
-            if (!message.isMe)
+            if (!isMe) {
+                fun getUserImageById(userId: String?): Int {
+                    return when (userId) {
+                        "1" -> com.blc.darkchat.R.drawable.ann
+                        "2" -> com.blc.darkchat.R.drawable.janet
+                        "3" -> com.blc.darkchat.R.drawable.jason
+                        "4" -> com.blc.darkchat.R.drawable.nicolas
+                        "5" -> com.blc.darkchat.R.drawable.carol
+                        else -> com.blc.darkchat.R.drawable.janet
+                    }
+                }
                 Box(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
                         .background(Color.White)
-                )
-                {
+                ) {
                     Image(
-                        painter = painterResource(id = R.drawable.janet),
+                        painter = painterResource(id = getUserImageById(message.fromId)),
                         contentDescription = null,
                         contentScale = ContentScale.Crop
                     )
                 }
+            }
 
             Box(
                 modifier = modifier
@@ -88,8 +102,20 @@ fun MessageBox(message: Message) {
                     modifier = Modifier.padding(8.dp),
                     horizontalAlignment = Alignment.Start,
                 ) {
+                    // Show sender's username above message if not me
+                    if (!isMe && message.fromUsername != null) {
+                        Text(
+                            text = message.fromUsername,
+                            style = TextStyle(
+                                color = Color.LightGray,
+                                fontSize = 13.sp,
+                                fontFamily = FontFamily(Font(R.font.sen)),
+                            ),
+                            modifier = Modifier.padding(bottom = 2.dp)
+                        )
+                    }
                     Text(
-                        text = message.message,
+                        text = message.content,
                         style = TextStyle(
                             color = Color.White,
                             fontSize = 16.sp,
@@ -97,8 +123,11 @@ fun MessageBox(message: Message) {
                         )
                     )
                     Spacer(modifier = Modifier.height(8.dp))
+                    // Extract HH:mm from backend time string
+                    val timeRegex = Regex("(\\d{2}:\\d{2})")
+                    val timeText = timeRegex.find(message.createdAt)?.value ?: message.createdAt
                     Text(
-                        text = message.time,
+                        text = timeText,
                         style = TextStyle(
                             color = Color.White,
                             fontSize = 12.sp,

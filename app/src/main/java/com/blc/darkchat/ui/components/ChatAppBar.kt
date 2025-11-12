@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.KeyboardArrowLeft
 import androidx.compose.material3.CenterAlignedTopAppBar
+import com.blc.darkchat.util.AuthManager
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,7 +30,7 @@ import com.blc.darkchat.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChatAppBar(navController: NavController) {
+fun ChatAppBar(navController: NavController, username: String) {
     CenterAlignedTopAppBar(
         title = {
             Column(
@@ -37,7 +38,7 @@ fun ChatAppBar(navController: NavController) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Janet Fowler",
+                    text = username,
                     style = TextStyle(
                         color = Color.White,
                         fontSize = 16.sp,
@@ -57,6 +58,19 @@ fun ChatAppBar(navController: NavController) {
                 )
             }
         },
+        navigationIcon = {
+            IconButton(onClick = {
+                navController.navigate("users") {
+                    popUpTo("chat") { inclusive = true }
+                }
+            }) {
+                Icon(
+                    imageVector = Icons.Outlined.KeyboardArrowLeft,
+                    contentDescription = "Back",
+                    tint = Color.White
+                )
+            }
+        },
         modifier = Modifier
             .clip(
                 RoundedCornerShape(
@@ -66,16 +80,7 @@ fun ChatAppBar(navController: NavController) {
             ),
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = Color(0xFF1F1F1F)
-        ),
-        navigationIcon = {
-            IconButton(onClick = { navController.popBackStack() }) {
-                Icon(
-                    imageVector = Icons.Outlined.KeyboardArrowLeft,
-                    contentDescription = null,
-                    tint = Color.White
-                )
-            }
-        },
+        ),       
         actions = {
             IconButton(onClick = { navController.navigate("call") }) {
                 Icon(

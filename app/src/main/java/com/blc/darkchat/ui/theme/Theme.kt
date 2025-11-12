@@ -19,11 +19,23 @@ fun DarkChatComposeTheme(
 
     WindowCompat.setDecorFitsSystemWindows(window, false)
 
+    // Set system bars to light color
     systemUiController.setSystemBarsColor(
-        color = Color(0xFF1F1F1F),
+        color = Color(0xFFF5F5F5), // Light background
+        darkIcons = true
     )
 
     MaterialTheme(
+        colorScheme = androidx.compose.material3.lightColorScheme(
+            background = Color(0xFFF5F5F5),
+            surface = Color(0xFFFFFFFF),
+            primary = Color(0xFF1976D2),
+            onPrimary = Color.White,
+            secondary = Color(0xFF90CAF9),
+            onSecondary = Color.Black,
+            onBackground = Color.Black,
+            onSurface = Color.Black
+        ),
         typography = Typography,
         content = content
     )
