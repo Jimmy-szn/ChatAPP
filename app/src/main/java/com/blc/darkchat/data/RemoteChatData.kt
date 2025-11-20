@@ -63,20 +63,47 @@ fun extractUserIdFromJwt(token: String): String? {
     return json.optString("id")
 }
 
-
-
-// Only use endpoints that exist in your backend (messages, auth)
-
+// Data model for messages
 data class Message(
     val id: String,
     val fromId: String,
     val toId: String,
-    val content: String,
+    val content: String, // This will be plaintext after decryption
     val createdAt: String,
     val fromUsername: String?,
     val toUsername: String?
 )
 
+// Decrypt a message using backend
+suspend fun decryptMessage(context: Context, messageId: String): String? = withContext(Dispatchers.IO) {
+    val token = AuthManager.getToken(context)
+    val client = OkHttpClient()
+    val json = JSONObject()
+    json.put("message_id", messageId)
+    val body = okhttp3.RequestBody.create("application/json".toMediaTypeOrNull(), json.toString())
+    val url = "${AppConfig.BACKEND_URL}decrypt"
+    val request = Request.Builder()
+        .url(url)
+        .addHeader("Authorization", "Bearer $token")
+        .post(body)
+        .build()
+    try {
+        val response = client.newCall(request).execute()
+        val code = response.code
+        val respBody = response.body?.string() ?: "[NO BODY]"
+        println("decryptMessage response code: $code")
+        println("decryptMessage response body: $respBody")
+        if (response.isSuccessful) {
+            val obj = JSONObject(respBody)
+            return@withContext obj.optString("plaintext")
+        }
+    } catch (e: Exception) {
+        println("decryptMessage exception: ${e}")
+    }
+    null
+}
+
+// Fetch messages between two users and decrypt each message
 suspend fun fetchMessages(context: Context, fromId: String, toId: String): List<Message> = withContext(Dispatchers.IO) {
     val token = AuthManager.getToken(context)
     val client = OkHttpClient()
@@ -85,7 +112,7 @@ suspend fun fetchMessages(context: Context, fromId: String, toId: String): List<
     if (toId.isNotEmpty()) queryParams.add("to_id=$toId")
     val queryString = if (queryParams.isNotEmpty()) "?" + queryParams.joinToString("&") else ""
     val url = "${AppConfig.BACKEND_URL}messages$queryString"
-    println("fetchMessages GET: $url") // Debug log
+    println("fetchMessages GET: $url")
     val request = Request.Builder()
         .url(url)
         .addHeader("Authorization", "Bearer $token")
@@ -102,11 +129,14 @@ suspend fun fetchMessages(context: Context, fromId: String, toId: String): List<
             val arr = JSONArray(body)
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
+                val messageId = obj.optString("id")
+                // Decrypt the message content using backend
+                val plaintext = decryptMessage(context, messageId) ?: obj.optString("content")
                 messages.add(Message(
-                    id = obj.optString("id"),
+                    id = messageId,
                     fromId = obj.optString("from_id"),
                     toId = obj.optString("to_id"),
-                    content = obj.optString("content"),
+                    content = plaintext,
                     createdAt = obj.optString("created_at"),
                     fromUsername = obj.optString("from_username"),
                     toUsername = obj.optString("to_username")
@@ -121,6 +151,7 @@ suspend fun fetchMessages(context: Context, fromId: String, toId: String): List<
     messages
 }
 
+// Send a message to another user
 suspend fun sendMessage(context: Context, toEmail: String, content: String): Boolean = withContext(Dispatchers.IO) {
     val token = AuthManager.getToken(context)
     println("sendMessage token: $token")
@@ -144,5 +175,3 @@ suspend fun sendMessage(context: Context, toEmail: String, content: String): Boo
     println("sendMessage response body: $respBody")
     response.isSuccessful
 }
-
-// Data models
